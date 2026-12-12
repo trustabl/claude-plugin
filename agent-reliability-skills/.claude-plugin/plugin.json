@@ -5,7 +5,7 @@
   "description": "Generates a pre-coding reliability skill (SKILL.md) for your agent repository from Trustabl's detection rules, so Claude applies them while it writes code. No API key needed.",
   "homepage": "https://trustabl.ai",
   "repository": "https://github.com/trustabl/agent-reliability-skills",
-  "author": { "name": "Trustabl", "url": "https://trustabl.ai", "email": "eng@trustabl.ai" },
+  "author": { "name": "Trustabl AI", "url": "https://trustabl.ai", "email": "eng@trustabl.ai" },
   "license": "Apache-2.0",
   "keywords": ["agents", "reliability", "skills", "claude-code", "agent-sdk"],
   "icon": "./assets/logo.png",
