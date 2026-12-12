@@ -5,7 +5,7 @@
   "description": "Drafts a network allow list for agent tools and runs them in a network-blocked sandbox. Your agent applies the fix hints, so no model key is needed.",
   "homepage": "https://trustabl.ai",
   "repository": "https://github.com/trustabl/agent-network-access-probe",
-  "author": { "name": "Stable Innovations Inc.", "url": "https://trustabl.ai", "email": "eng@trustabl.ai" },
+  "author": { "name": "Trustabl AI", "url": "https://trustabl.ai", "email": "eng@trustabl.ai" },
   "license": "Apache-2.0",
   "keywords": ["security", "agents", "sandbox", "network-policy", "openshell", "least-privilege"],
   "icon": "./assets/logo.png",
