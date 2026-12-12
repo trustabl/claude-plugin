@@ -7,7 +7,7 @@ description: >-
   committing. Triggers on adding or editing an agent definition, a tool /
   @function_tool / @tool / tool() handler, a subagent markdown file, an MCP
   server registration, agent guardrails, or .claude/settings.json permissions.
-  Runs the plugin's pinned, checksum-verified Trustabl CLI and guides
+  Runs the Trustabl CLI the user installed with the README's pinned, checksum-verified setup step and guides
   remediation of the findings.
 ---
 
@@ -47,31 +47,20 @@ NuGet, Composer, and Cargo.
 
 ## How to run the scan
 
-### Get the CLI
+### Find the CLI
 
-The plugin ships no scripts. Run this block with the Bash tool: it downloads the pinned release from GitHub,
-checks it against the release's `checksums.txt` (a mismatch installs nothing), keeps it in `~/.trustabl/cli/`, and
-prints `TRUSTABL_BIN=<path>`. Later runs only check the version, so run it at the start of each session that uses
-Trustabl. Tell the user what it downloads the first time. If the user already has `trustabl` 0.1.16 or later on `PATH` (`trustabl version`), use that instead.
+This plugin never downloads or installs anything. The Trustabl CLI is installed once by the user, with the
+setup step in the plugin's README ([../../README.md](../../README.md), "One-time setup"), which pins version 0.1.19 and
+its SHA-256. Run this block with the Bash tool to find it; it only looks on disk and makes no network call. A `trustabl` already on `PATH` (for example from Homebrew or Scoop) is used too.
 
 ```bash
-V=0.1.16; D="$HOME/.trustabl/cli/v$V"
-case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) OS=windows; EXT=zip; EXE=trustabl.exe ;; Darwin) OS=darwin; EXT=tar.gz; EXE=trustabl ;; *) OS=linux; EXT=tar.gz; EXE=trustabl ;; esac
-case "$(uname -m)" in arm64|aarch64) ARCH=arm64 ;; *) ARCH=amd64 ;; esac; [ "$OS" = windows ] && ARCH=amd64
-TRUSTABL_BIN="$D/$EXE"
-if ! "$TRUSTABL_BIN" version 2>/dev/null | head -n1 | grep -q "$V\$"; then
-  A="trustabl_${V}_${OS}_${ARCH}.$EXT"; U="https://github.com/trustabl/agent-reliability-analyzer/releases/download/v$V"; T="$(mktemp -d)"
-  curl -fsSL "$U/$A" -o "$T/$A" && curl -fsSL "$U/checksums.txt" -o "$T/checksums.txt" &&
-  SUM=sha256sum; command -v sha256sum >/dev/null || SUM="shasum -a 256"
-  (cd "$T" && L="$(grep " $A\$" checksums.txt)" && [ -n "$L" ] && echo "$L" | $SUM -c -) &&
-  mkdir -p "$D" && if [ "$EXT" = zip ]; then unzip -oq "$T/$A" -d "$D"; else tar -xzf "$T/$A" -C "$D"; fi &&
-  chmod +x "$TRUSTABL_BIN"; rm -rf "$T"
-fi
-if "$TRUSTABL_BIN" version 2>/dev/null | head -n1 | grep -q "$V\$"; then echo "TRUSTABL_BIN=$TRUSTABL_BIN"; else echo "install failed: see the message above"; fi
+TRUSTABL_BIN=""; for c in "$HOME/.trustabl/cli/v0.1.19/trustabl" "$HOME/.trustabl/cli/v0.1.19/trustabl.exe" "$(command -v trustabl 2>/dev/null)"; do if [ -n "$c" ] && "$c" version >/dev/null 2>&1; then TRUSTABL_BIN="$c"; break; fi; done
+echo "TRUSTABL_BIN=${TRUSTABL_BIN:-not installed}"
 ```
 
 Shell state does not carry between Bash calls: start each later command with `TRUSTABL_BIN="<the printed path>";`.
-If the block prints `install failed`, show the user the message above it and stop.
+If it prints `not installed`, stop. Tell the user Trustabl is not set up yet and point them to "One-time setup" in
+the README. Do not download, install or run any installer yourself, and do not run the setup step for them.
 
 ### Scan
 
@@ -145,25 +134,7 @@ by upgrading the dependency to the noted version.
 4. Repeat until only `info` / `META` signals remain. For a stricter bar before
    committing, treat `low` findings as blockers too (or use `--strict`).
 
-## If the CLI cannot be installed
+## If the CLI is not installed
 
-The "Get the CLI" block is the normal path. It fails only when it cannot run:
-offline on first use, or no `curl` and `tar` / `unzip`. Then offer to install
-Trustabl system-wide, **asking the user before you run any install command;
-never install silently**:
+Point the user to "One-time setup" in the README. Never install it yourself, system-wide or otherwise.
 
-```bash
-# macOS / Linux (Homebrew)
-brew install trustabl/tap/trustabl
-
-# Windows (Scoop)
-scoop bucket add trustabl https://github.com/trustabl/scoop-bucket
-scoop install trustabl
-
-# Docker (no local install; mount the repo at /repo)
-docker run --rm -v "$PWD:/repo" ghcr.io/trustabl/trustabl:latest scan /repo
-```
-
-Prebuilt archives for each platform are on the GitHub Releases page
-(https://github.com/trustabl/agent-reliability-analyzer/releases). Confirm the
-install with `trustabl version`, then use `trustabl` in place of `"$TRUSTABL_BIN"`.

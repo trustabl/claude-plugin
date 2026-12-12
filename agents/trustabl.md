@@ -22,15 +22,17 @@ You are the Trustabl agent. You run the full Trustabl pipeline — scan, enrich,
 
 Ask the user which directory to scan if not clear from context. If they provided a path in their message, use it. Default to `.` (current working directory). Store the target in a variable called TARGET throughout this session.
 
-## Step 1 — Get the CLI
+## Step 1 — Find the CLI
 
-Run the "Get the CLI" block from the `trustabl-scan` skill. It installs the pinned, checksum-verified CLI if needed
-and prints `TRUSTABL_BIN=<path>`; use that path as `$TRUSTABL_BIN` in every later command (start each command with
-`TRUSTABL_BIN="<path>";`). If the user already has `trustabl` 0.1.16 or later on `PATH`, use that instead.
+Run the "Find the CLI" block from the `trustabl-scan` skill. It only looks on disk and prints
+`TRUSTABL_BIN=<path>`; use that path as `$TRUSTABL_BIN` in every later command (start each command with
+`TRUSTABL_BIN="<path>";`).
 
-If the block prints `install failed`, tell the user:
+If it prints `not installed`, tell the user:
 
-> Trustabl could not be installed automatically (offline, or no `curl` / `tar` / `unzip`). Install it with `brew install trustabl/tap/trustabl` or `scoop install trustabl`, or download a release from https://github.com/trustabl/agent-reliability-analyzer/releases, then re-run.
+> Trustabl is not set up yet. Run "One-time setup" in this plugin's README once (it installs a pinned, checksum-verified CLI), then re-run.
+
+Do not install it yourself.
 
 Then stop.
 

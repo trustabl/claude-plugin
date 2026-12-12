@@ -23,11 +23,47 @@ Use it with `/agent-reliability-skills:forge [repo]`, or ask Claude for a reliab
 
 ## How it runs
 
-The plugin has no MCP server, hooks or scripts. On first use, Claude runs a short install block from the skill
-that downloads the pinned open-source [Trustabl analyzer](https://github.com/trustabl/agent-reliability-analyzer),
-which runs `trustabl forge`, into `~/.trustabl/cli/`, after checking it against the release's `checksums.txt` (a
-mismatch installs nothing), and then runs it with the Bash tool. It works on macOS, Linux and Windows (Git Bash). For Cursor and other MCP clients,
+The plugin has no MCP server, hooks or scripts, and it downloads nothing by itself. You install the open-source
+[Trustabl analyzer](https://github.com/trustabl/agent-reliability-analyzer), which runs `trustabl forge`, once with
+"One-time setup" below, which pins the version and its SHA-256; the skill then finds it and runs it with the Bash
+tool. It works on macOS, Linux and Windows (Git Bash). For Cursor and other MCP clients,
 use the MCP server instead: [plugin/README.md](https://github.com/trustabl/agent-reliability-skills/blob/main/plugin/README.md).
+
+## One-time setup
+
+The plugin itself never downloads or runs anything it did not ship with. Before the first use, run this once in a
+terminal (Git Bash on Windows). It downloads Trustabl 0.1.19 from
+[github.com/trustabl/agent-reliability-analyzer](https://github.com/trustabl/agent-reliability-analyzer/releases/tag/v0.1.19), checks it against the SHA-256 pinned
+below (a mismatch installs nothing) and puts it in `~/.trustabl/cli/v0.1.19/`. It needs `curl`, `tar` or `unzip`, and
+`sha256sum` or `shasum`.
+
+```bash
+V=0.1.19; D="$HOME/.trustabl/cli/v$V"
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) OS=windows; EXT=zip ;; Darwin) OS=darwin; EXT=tar.gz ;; *) OS=linux; EXT=tar.gz ;; esac
+case "$(uname -m)" in arm64|aarch64) ARCH=arm64 ;; *) ARCH=amd64 ;; esac; [ "$OS" = windows ] && ARCH=amd64
+case "${OS}_${ARCH}" in
+  linux_amd64) SHA=88b7b6bf877e898dc3fd7ef9acb46a7706035c7ad16a83b251fff067b47240e5 ;;
+  linux_arm64) SHA=cba151bf708f9a2f7b1cdd91a4690010cf8bef586befd0b4ad31d303c3f69ac6 ;;
+  darwin_amd64) SHA=5e6ce5900bdcb899081a52a189448c11c9dcb02be8c1b0becad268acd2c7f59a ;;
+  darwin_arm64) SHA=bb911edb9a26462fb8fb08d7f2fe6e285abeae8809c70d9b252bd1406e6dd03d ;;
+  windows_amd64) SHA=9456dc62fbd20de1e749c2d17707daaa5fb33e329f37b3442e7f837e22b64b37 ;;
+  *) SHA= ;;
+esac
+A="trustabl_${V}_${OS}_${ARCH}.$EXT"; T="$(mktemp -d)"
+SUM=sha256sum; command -v sha256sum >/dev/null || SUM="shasum -a 256"
+if [ -n "$SHA" ] && curl -fsSL "https://github.com/trustabl/agent-reliability-analyzer/releases/download/v$V/$A" -o "$T/$A" &&
+   (cd "$T" && echo "$SHA  $A" | $SUM -c -) && mkdir -p "$D" &&
+   if [ "$EXT" = zip ]; then unzip -oq "$T/$A" -d "$D"; else tar -xzf "$T/$A" -C "$D"; fi; then
+  echo "Installed trustabl $V in $D"
+else
+  echo "Setup failed: nothing was installed"
+fi
+rm -rf "$T"
+```
+
+To update later, run the setup block from a newer version of this README.
+
+If you prefer a package manager, these install the same CLI from Trustabl's own sources: `brew install trustabl/tap/trustabl` (Homebrew tap `github.com/trustabl/homebrew-tap`) or `scoop bucket add trustabl https://github.com/trustabl/scoop-bucket` then `scoop install trustabl`. The plugin uses a `trustabl` it finds on `PATH`.
 
 ## Requirements
 
