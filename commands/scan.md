@@ -7,7 +7,7 @@ Scan for agent reliability and safety weaknesses with Trustabl.
 
 Target: `$ARGUMENTS` when given, otherwise the current working directory.
 
-Get the CLI with the block in the `trustabl-scan` skill ("Get the CLI"), then run the scan with the Bash tool:
+Find the CLI with the block in the `trustabl-scan` skill ("Find the CLI"; if it prints `not installed`, point the user to "One-time setup" in the README and stop), then run the scan with the Bash tool:
 `"$TRUSTABL_BIN" scan <target> --format json`,
 where the target is `.` unless the user named a specific directory or a GitHub
 repository URL. On a big repository, write the JSON to a file and read that. If

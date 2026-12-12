@@ -18,29 +18,18 @@ call and needs no API key: you apply the fix hints.
 
 ## Run it
 
-1. **Get Probe.** The plugin ships no scripts. Run this block with the Bash tool: it downloads the pinned release from GitHub,
-checks it against the release's `checksums.txt` (a mismatch installs nothing), keeps it in `~/.trustabl-probe/`, and
-prints `PROBE_BIN=<path>`. Later runs only check the version, so run it at the start of each session that uses
-Probe. Tell the user what it downloads the first time. Do not use an `autofix` found on `PATH`: the name is too generic to trust as Probe.
+1. **Find Probe.** This plugin never downloads or installs anything. The Probe CLI is installed once by the user, with the
+setup step in the plugin's README ([../../README.md](../../README.md), "One-time setup"), which pins version 0.5.1 and
+its SHA-256. Run this block with the Bash tool to find it; it only looks on disk and makes no network call. An `autofix` on `PATH` is not used: the name is too generic to trust as Probe.
 
 ```bash
-V=0.5.0; D="$HOME/.trustabl-probe/v$V"
-case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) OS=windows; EXT=zip; EXE=autofix.exe ;; Darwin) OS=darwin; EXT=tar.gz; EXE=autofix ;; *) OS=linux; EXT=tar.gz; EXE=autofix ;; esac
-case "$(uname -m)" in arm64|aarch64) ARCH=arm64 ;; *) ARCH=amd64 ;; esac; [ "$OS" = windows ] && ARCH=amd64
-PROBE_BIN="$D/$EXE"
-if ! "$PROBE_BIN" version 2>/dev/null | head -n1 | grep -q "$V\$"; then
-  A="autofix_${V}_${OS}_${ARCH}.$EXT"; U="https://github.com/trustabl/agent-network-access-probe/releases/download/v$V"; T="$(mktemp -d)"
-  curl -fsSL "$U/$A" -o "$T/$A" && curl -fsSL "$U/checksums.txt" -o "$T/checksums.txt" &&
-  SUM=sha256sum; command -v sha256sum >/dev/null || SUM="shasum -a 256"
-  (cd "$T" && L="$(grep " $A\$" checksums.txt)" && [ -n "$L" ] && echo "$L" | $SUM -c -) &&
-  mkdir -p "$D" && if [ "$EXT" = zip ]; then unzip -oq "$T/$A" -d "$D"; else tar -xzf "$T/$A" -C "$D"; fi &&
-  chmod +x "$PROBE_BIN"; rm -rf "$T"
-fi
-if "$PROBE_BIN" version 2>/dev/null | head -n1 | grep -q "$V\$"; then echo "PROBE_BIN=$PROBE_BIN"; else echo "install failed: see the message above"; fi
+PROBE_BIN=""; for c in "$HOME/.trustabl-probe/v0.5.1/autofix" "$HOME/.trustabl-probe/v0.5.1/autofix.exe"; do if [ -n "$c" ] && "$c" version >/dev/null 2>&1; then PROBE_BIN="$c"; break; fi; done
+echo "PROBE_BIN=${PROBE_BIN:-not installed}"
 ```
 
 Shell state does not carry between Bash calls: start each later command with `PROBE_BIN="<the printed path>";`.
-If the block prints `install failed`, show the user the message above it and stop.
+If it prints `not installed`, stop. Tell the user Probe is not set up yet and point them to "One-time setup" in
+the README. Do not download, install or run any installer yourself, and do not run the setup step for them.
 2. **Pick the sandbox.** Run `docker info --format '{{.ServerVersion}}'`. If it
    prints a version, Docker is running and the scan can use the sandbox. If not,
    scan static only and tell the user that starting Docker enables the sandbox.
