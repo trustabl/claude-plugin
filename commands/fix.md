@@ -24,7 +24,8 @@ Work in this order:
 
 Two things to hold to while fixing:
 
-- **Show the diff before writing**, and keep each change to what the finding
+- **Show the diff before writing and wait for the user's OK.** This command
+  edits files, so write nothing until the user approves the change. Keep each change to what the finding
   actually calls for. Do not tidy surrounding code in the same pass, because it
   makes the fix impossible to review.
 - **Leave anything you are unsure about.** Some findings need a judgement about
